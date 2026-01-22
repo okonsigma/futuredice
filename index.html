@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Color Dice</title>
+<title>Future Dice</title>
 <style>
   body {
     font-family: Arial, sans-serif;
@@ -24,6 +24,8 @@
     font-size: 2em;
     color: white;
     text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+    /* tylko pierwsze litery wielkie */
+    text-transform: capitalize;
   }
 
   .sub-header {
@@ -95,7 +97,7 @@
     border-radius: 12px;
     cursor: pointer;
     box-shadow: 0 5px 10px rgba(0,0,0,0.2);
-    transition: transform 0.1s;
+    transition: transform 0.1s, opacity 0.2s;
   }
 
   #rollBtn:active {
@@ -116,7 +118,7 @@
 </style>
 </head>
 <body>
-<h1>dice by okon</h1>
+<h1>Future Dice</h1>
 <div class="sub-header">approved by: okon, julo, levi, stanley, kupson</div>
 
 <div id="controls">
@@ -146,30 +148,47 @@ function getRandomColor() {
 
 function rollDice() {
   const count = parseInt(diceCountSelect.value);
+
+  // Zablokuj przycisk ROLL na czas animacji + 0.5 sekundy po
+  rollBtn.disabled = true;
+  rollBtn.style.cursor = "not-allowed";
+  rollBtn.style.opacity = "0.6";
+
+  // Odświeżenie kostek (szare, trzęsące się)
   diceContainer.innerHTML = '';
   const diceElements = [];
-  for(let i=0;i<count;i++){
+  for (let i = 0; i < count; i++) {
     const dice = document.createElement('div');
-    dice.className='dice rolling';
+    dice.className = 'dice rolling';
     diceContainer.appendChild(dice);
     diceElements.push(dice);
   }
-  setTimeout(()=>{
-    diceElements.forEach(d=>{
+
+  // Po 1 sekundzie ustawiamy losowe kolory
+  setTimeout(() => {
+    diceElements.forEach(d => {
       d.classList.remove('rolling');
       d.style.backgroundColor = getRandomColor();
-      d.style.transform='none';
+      d.style.transform = 'none';
     });
-  },1000);
+
+    // Po pokazaniu kolorów, blokada dodatkowo na 0.5 sekundy
+    setTimeout(() => {
+      rollBtn.disabled = false;
+      rollBtn.style.cursor = "pointer";
+      rollBtn.style.opacity = "1";
+    }, 500);
+
+  }, 1000);
 }
 
-// Rzut przy kliknięciu przycisku
+// Event listener dla przycisku ROLL
 rollBtn.addEventListener('click', rollDice);
 
-// NOWOŚĆ: automatyczne losowanie po zmianie liczby kostek
+// Automatyczne losowanie po zmianie liczby kostek
 diceCountSelect.addEventListener('change', rollDice);
 
-// Rzut przy starcie
+// Pierwszy rzut przy starcie
 rollDice();
 </script>
 </body>
