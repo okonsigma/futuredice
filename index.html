@@ -1,0 +1,175 @@
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Color Dice</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    height: 100vh;
+    margin: 0;
+    background-color: #87ceeb; /* niebieskie tło */
+    background-image: radial-gradient(circle, rgba(255,255,255,0.05) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  h1 {
+    margin-bottom: 5px;
+    font-size: 2em;
+    color: white;
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+  }
+
+  .sub-header {
+    font-size: 1.2em; /* większe niż napis przy wyborze liczby kostek */
+    color: white;
+    margin-bottom: 20px;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+  }
+
+  #controls {
+    margin-bottom: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  #diceContainer {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+  .dice {
+    width: 70px;               
+    height: 70px;
+    border: 8px solid white;    
+    border-radius: 12px;
+    position: relative;
+    transition: transform 0.1s;
+  }
+
+  .dice::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 16px;
+    height: 16px;
+    background-color: white;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .rolling {
+    background-color: #aaa; 
+    animation: shake 0.1s infinite;
+  }
+
+  @keyframes shake {
+    0% { transform: translate(1px, 1px) rotate(0deg); }
+    20% { transform: translate(-1px, -2px) rotate(-2deg); }
+    40% { transform: translate(-3px, 0px) rotate(3deg); }
+    60% { transform: translate(3px, 2px) rotate(0deg); }
+    80% { transform: translate(1px, -1px) rotate(1deg); }
+    100% { transform: translate(0px, 2px) rotate(-1deg); }
+  }
+
+  #rollBtn {
+    width: 300px;
+    padding: 15px 0;
+    background-color: #FFD700; 
+    color: white;
+    font-size: 1.5em;
+    font-weight: bold;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: 0 5px 10px rgba(0,0,0,0.2);
+    transition: transform 0.1s;
+  }
+
+  #rollBtn:active {
+    transform: scale(0.97);
+  }
+
+  select {
+    padding: 5px 10px;
+    font-size: 1em;
+    border-radius: 6px;
+    border: 1px solid #333;
+  }
+
+  #controls label {
+    color: white;
+    font-size: 1em;
+  }
+</style>
+</head>
+<body>
+<h1>dice by okon</h1>
+<div class="sub-header">approved by: okon, julo, levi, stanley, kupson</div>
+
+<div id="controls">
+  <label for="diceCount">Wybierz liczbę kostek:</label>
+  <select id="diceCount">
+    <option value="1">1</option>
+    <option value="2">2</option>
+    <option value="3" selected>3</option>
+    <option value="4">4</option>
+    <option value="5">5</option>
+    <option value="6">6</option>
+  </select>
+</div>
+
+<div id="diceContainer"></div>
+
+<button id="rollBtn">ROLL</button>
+
+<script>
+const colors = ['red', 'blue', 'purple', 'green', 'yellow', 'orange'];
+const rollBtn = document.getElementById('rollBtn');
+const diceContainer = document.getElementById('diceContainer');
+const diceCountSelect = document.getElementById('diceCount');
+
+function getRandomColor() {
+  return colors[Math.floor(Math.random() * colors.length)];
+}
+
+function rollDice() {
+  const count = parseInt(diceCountSelect.value);
+  diceContainer.innerHTML = '';
+
+  const diceElements = [];
+
+  for (let i = 0; i < count; i++) {
+    const dice = document.createElement('div');
+    dice.className = 'dice rolling';
+    diceContainer.appendChild(dice);
+    diceElements.push(dice);
+  }
+
+  setTimeout(() => {
+    diceElements.forEach(dice => {
+      dice.classList.remove('rolling');
+      dice.style.backgroundColor = getRandomColor();
+      dice.style.transform = 'none';
+    });
+  }, 1000);
+}
+
+rollBtn.addEventListener('click', rollDice);
+rollDice();
+</script>
+</body>
+</html>
+
