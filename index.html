@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pl">
 <head>
@@ -17,38 +16,92 @@
     background-color: #87ceeb;
     background-image: radial-gradient(circle, rgba(255,255,255,0.05) 1px, transparent 1px);
     background-size: 40px 40px;
+    position: relative;
+    overflow: hidden;
   }
 
+  /* Kostki w tle */
+  body::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image:
+      url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect x="0" y="0" width="40" height="40" fill="white" fill-opacity="0.05" rx="5" ry="5"/></svg>');
+    background-repeat: repeat;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Napisy nad panelem – powiększone 1.3x */
   h1 {
-    margin-bottom: 5px;
-    font-size: 2em;
+    margin-bottom: 10px;
+    font-size: 4.55em; /* 3.5em x 1.3 */
     color: white;
     text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
-    /* tylko pierwsze litery wielkie */
     text-transform: capitalize;
+    -webkit-text-stroke: 1px #FFD700;
+    text-stroke: 1px #FFD700;
+    z-index: 1;
   }
 
   .sub-header {
-    font-size: 1.2em;
+    font-size: 2.6em; /* 2em x 1.3 */
     color: white;
-    margin-bottom: 20px;
+    margin-bottom: 30px;
     text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+    -webkit-text-stroke: 0.8px #FFD700;
+    text-stroke: 0.8px #FFD700;
+    z-index: 1;
+  }
+
+  .control-panel {
+    background-color: rgba(0, 0, 0, 0.35); 
+    border: 3px solid #FFD700; 
+    padding: 20px 25px;
+    border-radius: 18px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 700px; 
+    box-sizing: border-box;
+    z-index: 1;
+    position: relative;
   }
 
   #controls {
-    margin-bottom: 20px;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 10px;
+    margin-bottom: 15px;
+  }
+
+  #controls label {
+    color: white;
+    font-size: 1.1em;
+  }
+
+  select {
+    padding: 6px 12px;
+    font-size: 1em;
+    border-radius: 6px;
+    border: 1px solid #333;
   }
 
   #diceContainer {
     display: flex;
     justify-content: center;
+    flex-wrap: nowrap;
     gap: 10px;
-    flex-wrap: wrap;
     margin-bottom: 20px;
+    width: 100%;
+    height: 100px;
+    overflow-x: auto;
+    overflow-y: hidden;
   }
 
   .dice {
@@ -58,6 +111,7 @@
     border-radius: 12px;
     position: relative;
     transition: transform 0.1s;
+    flex-shrink: 0;
   }
 
   .dice::after {
@@ -87,8 +141,8 @@
   }
 
   #rollBtn {
-    width: 300px;
-    padding: 15px 0;
+    width: 200px;
+    padding: 12px 0;
     background-color: #FFD700;
     color: white;
     font-size: 1.5em;
@@ -103,38 +157,28 @@
   #rollBtn:active {
     transform: scale(0.97);
   }
-
-  select {
-    padding: 5px 10px;
-    font-size: 1em;
-    border-radius: 6px;
-    border: 1px solid #333;
-  }
-
-  #controls label {
-    color: white;
-    font-size: 1em;
-  }
 </style>
 </head>
 <body>
 <h1>Future Dice</h1>
 <div class="sub-header">made by: okon</div>
 
-<div id="controls">
-  <label for="diceCount">Wybierz liczbę kostek:</label>
-  <select id="diceCount">
-    <option value="1">1</option>
-    <option value="2">2</option>
-    <option value="3" selected>3</option>
-    <option value="4">4</option>
-    <option value="5">5</option>
-    <option value="6">6</option>
-  </select>
-</div>
+<div class="control-panel">
+  <div id="controls">
+    <label for="diceCount">Dices:</label>
+    <select id="diceCount">
+      <option value="1">1</option>
+      <option value="2">2</option>
+      <option value="3" selected>3</option>
+      <option value="4">4</option>
+      <option value="5">5</option>
+      <option value="6">6</option>
+    </select>
+  </div>
 
-<div id="diceContainer"></div>
-<button id="rollBtn">ROLL</button>
+  <div id="diceContainer"></div>
+  <button id="rollBtn">ROLL</button>
+</div>
 
 <script>
 const colors = ['red', 'blue', 'purple', 'green', 'yellow', 'orange'];
@@ -149,12 +193,10 @@ function getRandomColor() {
 function rollDice() {
   const count = parseInt(diceCountSelect.value);
 
-  // Zablokuj przycisk ROLL na czas animacji + 0.5 sekundy po
   rollBtn.disabled = true;
   rollBtn.style.cursor = "not-allowed";
   rollBtn.style.opacity = "0.6";
 
-  // Odświeżenie kostek (szare, trzęsące się)
   diceContainer.innerHTML = '';
   const diceElements = [];
   for (let i = 0; i < count; i++) {
@@ -164,7 +206,6 @@ function rollDice() {
     diceElements.push(dice);
   }
 
-  // Po 1 sekundzie ustawiamy losowe kolory
   setTimeout(() => {
     diceElements.forEach(d => {
       d.classList.remove('rolling');
@@ -172,7 +213,6 @@ function rollDice() {
       d.style.transform = 'none';
     });
 
-    // Po pokazaniu kolorów, blokada dodatkowo na 0.5 sekundy
     setTimeout(() => {
       rollBtn.disabled = false;
       rollBtn.style.cursor = "pointer";
@@ -182,16 +222,9 @@ function rollDice() {
   }, 1000);
 }
 
-// Event listener dla przycisku ROLL
 rollBtn.addEventListener('click', rollDice);
-
-// Automatyczne losowanie po zmianie liczby kostek
 diceCountSelect.addEventListener('change', rollDice);
-
-// Pierwszy rzut przy starcie
 rollDice();
 </script>
 </body>
 </html>
-
-
